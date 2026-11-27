@@ -61,8 +61,7 @@
 - Node.js 26 (LTS) and npm, enforced with `devEngines`.
 - [Vite+](https://viteplus.dev) 1.8 (Vite 8 / Rolldown, Vitest 5, Oxlint, Oxfmt, tsdown) and
   TypeScript 7, type checked by tsrs (beta).
-- Project structure from the `vp create vite:library` template (pre-commit hook running
-  `vp check --fix` on staged files). Type declarations generated with tsgo; the package is validated with
+- Project structure from the `vp create vite:library` template. Type declarations generated with tsgo; the package is validated with
   publint and arethetypeswrong on every build.
 
 ## 0.2.0-alpha.1

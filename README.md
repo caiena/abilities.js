@@ -208,15 +208,6 @@ and tsdown for the library build. All of it is configured in `vite.config.ts`.
 
 Source code lives in `lib/`, tests in `test/` (`*.test.ts`).
 
-### Pre-commit hook
-
-`npm install` sets up a Git pre-commit hook (`.vite-hooks/pre-commit`, through the `prepare`
-script): each commit runs `vp check --fix` on the staged files, formatting them and applying lint
-fixes, and is blocked if errors remain (e.g. type errors).
-
-To skip it once, `VP_GIT_HOOKS=0 git commit ...`; to turn it off in your clone,
-`npx vp hooks disable` (`npx vp hooks enable` turns it back on).
-
 ## License
 
 [MIT](LICENSE)

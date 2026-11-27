@@ -30,7 +30,6 @@
     "test": "vp test",
     "check": "vp check",
     "prepublishOnly": "vp check && vp test && vp pack",
-    "prepare": "vp config",
     "test:watch": "vp test watch",
     "check:fix": "vp check --fix"
   },
