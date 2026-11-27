@@ -68,24 +68,32 @@ You can check against:
 
 ### Subjects
 
-A subject is named after:
+Rules match subjects **by name**. A subject is named after:
 
-| subject                | name                                           |
-| ---------------------- | ---------------------------------------------- |
-| a string, `"Post"`     | the string itself                              |
-| a class, `Post`        | its static `modelName`, or else the class name |
-| a record, `new Post()` | the name of its class (as above)               |
+| subject                | name                                                                     |
+| ---------------------- | ------------------------------------------------------------------------ |
+| a string, `"Post"`     | the string itself                                                        |
+| a class, `Post`        | its static `modelName`, else its static `className`, else its class name |
+| a record, `new Post()` | the name of its class (as above)                                         |
 
 ```ts
-class Post {
-  static modelName = "Post"
+class Invoice {
+  static className = "billing.Invoice"
 }
 ```
 
 > [!TIP]
-> Declare a static, distinct `modelName` in your models (e.g. `"cms.Event"`): rules match subjects
-> **by name**, so two classes with the same name share rules, and minifiers rename classes (a
-> production build would see names like `"e"`).
+> Give classes used as subjects a static `className` (or `modelName`, the convention of Caiena's
+> model libraries), distinct across the app — think of it as Ruby's fully qualified constant name
+> (`Billing::Invoice`). Class names are neither unique (two modules may export an `Event`) nor
+> stable: minifiers rename classes unpredictably (a production build may see `"e"`).
+
+- A static name counts only when the class defines it itself, or when a getter computes it
+  (`static get modelName() { return this.name }` names each subclass). A plain value inherited
+  from a parent class names the parent, not the subclass.
+- Defining rules on two different classes with the same name throws an error (they would
+  silently share rules): give them distinct `className`s. This is checked per ability (or role),
+  for the classes rules are defined on.
 
 **Rules on a class apply to its subclasses**, like in CanCanCan: for a class or a record, the
 subject's own name is looked up, then each ancestor class's.

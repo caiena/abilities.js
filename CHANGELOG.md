@@ -20,6 +20,8 @@
   class itself as the record, so `can(action, Post)` could return the opposite of
   `can(action, "Post")`. Helpers that guarded conditions against class subjects (such as
   `typeof subject == "function" ? … : …`) keep working but are no longer needed.
+- **Rules on two different classes with the same name throw** when defined (they would share
+  rules): give them distinct static `className` (or `modelName`) values.
 - **Rules on a class apply to its subclasses** (like CanCanCan): `can("read", Work)` now also allows
   `can("read", new Album())` for `class Album extends Work`. Review rules on base classes. Subjects
   still match by name, so classes sharing a name (no distinct static `modelName`) share rules, now
@@ -46,6 +48,8 @@
 
 ### Added
 
+- Subject classes can be named by a static `className` (after `modelName`, before the class name):
+  an explicit name for any class, which minifiers do not rename.
 - **Roles**: `Role` (an `Ability` per role, with a static `roleName` and `build(user, options)`),
   `RoleRegistry` (`register`, `lookup`, `has`, `roleNames`, `clear`), the default `Role.$registry`,
   and `abilityFor(user, roleNames)`, returning a `CombinedAbility` that allows what any role allows
@@ -61,6 +65,10 @@
 
 ### Fixed
 
+- A subclass without its own static `modelName` was named after its parent's, so rules defined on
+  the subclass also applied to the parent. Only names defined by the class itself (or computed by a
+  getter) count now.
+- Checking a record without a class (`Object.create(null)`) threw.
 - A debug `console.log("options", …)` ran for every `can`/`cannot` call while defining rules.
 - `ForbiddenError#name` was `"Error"` outside V8, and the minified class name (e.g. `"N"`) in
   minified builds; it is now always `"ForbiddenError"`.
