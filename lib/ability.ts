@@ -1,7 +1,7 @@
 import { ForbiddenError } from "./errors.ts"
 import { Rule, type RuleParams } from "./rule.ts"
 import { ALIASES, addAlias, expandAliases, type Aliases } from "./aliases.ts"
-import { wrapArray, getSubjectName, clone } from "./utils.ts"
+import { wrapArray, getSubjectName, subjectNames, clone } from "./utils.ts"
 
 export type SubjectNameFn = (subject: any) => string
 
@@ -87,7 +87,7 @@ class Ability {
 
   // the rule that decides a check (null: no rule applies, so it is not allowed)
   relevantRuleFor(action: string, subject: any): Rule | null {
-    for (const rule of this.#rulesFor(action, [this.#subjectName(subject)])) {
+    for (const rule of this.#rulesFor(action, subjectNames(subject, this.#subjectName))) {
       if (rule.matches(subject)) {
         return rule
       }
@@ -118,17 +118,17 @@ class Ability {
     return index
   }
 
-  // The rules that may decide `action` on a subject named `subjectNames`, in precedence
+  // The rules that may decide `action` on a subject answering to `names`, in precedence
   // order: rules for those names or for "all", for that action or for "manage" (any
   // action), the latest defined first.
-  #rulesFor(action: string, subjectNames: string[]): Rule[] {
-    const key = [...subjectNames, action].join("\0")
+  #rulesFor(action: string, names: string[]): Rule[] {
+    const key = [...names, action].join("\0")
     let rules = this.#cache.get(key)
 
     if (!rules) {
       const positions = new Set<number>()
 
-      for (const subject of [...subjectNames, "all"]) {
+      for (const subject of [...names, "all"]) {
         const byAction = this.#index.get(subject)
 
         for (const position of byAction?.get(action) ?? []) positions.add(position)

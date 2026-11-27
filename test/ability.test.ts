@@ -514,6 +514,102 @@ describe("Ability", () => {
   })
 })
 
+describe("subject class inheritance", () => {
+  class Work {
+    title = ""
+  }
+  class Album extends Work {
+    tracks = 0
+  }
+  class Film extends Work {}
+
+  it("applies rules on a class to its subclasses, for classes and records", () => {
+    const ability = AbilityBuilder.define((can) => can("read", Work))
+
+    expect(ability.can("read", Album)).toBe(true)
+    expect(ability.can("read", new Album())).toBe(true)
+    expect(ability.can("read", Work)).toBe(true)
+  })
+
+  it("does not apply rules on a subclass to its parent or siblings", () => {
+    const ability = AbilityBuilder.define((can) => can("read", Album))
+
+    expect(ability.can("read", Work)).toBe(false)
+    expect(ability.can("read", Film)).toBe(false)
+  })
+
+  it("keeps definition order as precedence (a later subclass rule overrides)", () => {
+    const ability = AbilityBuilder.define((can, cannot) => {
+      can("read", Work)
+      cannot("read", Album)
+    })
+
+    expect(ability.can("read", new Album())).toBe(false)
+    expect(ability.can("read", new Film())).toBe(true)
+
+    const reversed = AbilityBuilder.define((can, cannot) => {
+      cannot("read", Album)
+      can("read", Work)
+    })
+
+    expect(reversed.can("read", new Album())).toBe(true)
+  })
+
+  it("evaluates a base-class condition against subclass records", () => {
+    const ability = AbilityBuilder.define((can) => {
+      can("update", Work, { condition: (work) => work.title === "draft" })
+    })
+
+    expect(ability.can("update", new Album())).toBe(false)
+    expect(ability.can("update", Object.assign(new Album(), { title: "draft" }))).toBe(true)
+  })
+
+  it("names each class in the chain by its own modelName, or its class name", () => {
+    class Item {
+      static modelName = "storage.Item"
+    }
+    class Video extends Item {
+      static modelName = "storage.Video"
+    }
+    class Clip extends Video {} // inherits modelName "storage.Video"
+
+    const ability = AbilityBuilder.define((can) => can("show", "storage.Item"))
+
+    expect(ability.can("show", Video)).toBe(true)
+    expect(ability.can("show", new Clip())).toBe(true)
+  })
+
+  it("uses the `subjectName` option for every class in the chain", () => {
+    class Doc {
+      static type = "document"
+    }
+    class Memo extends Doc {
+      static type = "memo"
+    }
+    const subjectName = (subject: any) =>
+      typeof subject == "string" ? subject : (subject.type ?? subject.constructor.type)
+
+    const ability = AbilityBuilder.define((can) => can("read", Doc), { subjectName })
+
+    expect(ability.can("read", Memo)).toBe(true)
+    expect(ability.can("read", new Memo())).toBe(true)
+  })
+
+  it("does not know the hierarchy of subject names (strings)", () => {
+    const ability = AbilityBuilder.define((can) => can("read", Work))
+
+    expect(ability.can("read", "Album")).toBe(false)
+  })
+
+  it("reports the subject's own name in ForbiddenError", () => {
+    const ability = AbilityBuilder.define((_can, cannot) => cannot("delete", Work))
+
+    expect(() => ability.throwUnlessCan("delete", new Album())).toThrow(
+      'Cannot execute "delete" on "Album"',
+    )
+  })
+})
+
 describe("AbilityBuilder", () => {
   it("builds complete rules (condition, reason and inversion set at construction)", () => {
     const ability = AbilityBuilder.define((can, cannot) => {

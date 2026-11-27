@@ -24,3 +24,33 @@ export function getSubjectName(subject: any): string {
 export function clone<T>(object: T): T {
   return JSON.parse(JSON.stringify(object))
 }
+
+// The names a subject answers to, most specific first: for a class or a record, its own
+// name and then each ancestor class's (named by `subjectName` too), without repetitions;
+// for anything else (a subject name...), its name only.
+export function subjectNames(subject: any, subjectName: (subject: any) => string): string[] {
+  const names = [subjectName(subject)]
+  const Type =
+    typeof subject === "function" ? subject : isRecord(subject) ? subject.constructor : null
+
+  if (typeof Type === "function") {
+    for (
+      let Parent = Object.getPrototypeOf(Type);
+      isClass(Parent);
+      Parent = Object.getPrototypeOf(Parent)
+    ) {
+      names.push(subjectName(Parent))
+    }
+  }
+
+  return [...new Set(names.filter((name) => name != null && name !== ""))]
+}
+
+function isRecord(value: unknown): value is object {
+  return typeof value === "object" && value !== null
+}
+
+// a constructor in a class chain (the chain ends at Function.prototype)
+function isClass(value: unknown): value is Function {
+  return typeof value === "function" && value !== Function.prototype
+}
