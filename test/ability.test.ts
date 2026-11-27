@@ -649,6 +649,48 @@ describe("subject names", () => {
     expect(ability.can("read", "Post")).toBe(true)
   })
 
+  it("names a class by its static `className` when it has no `modelName`", () => {
+    class Invoice {
+      static className = "billing.Invoice"
+    }
+
+    const ability = AbilityBuilder.define((can) => can("pay", Invoice))
+
+    expect(ability.can("pay", "billing.Invoice")).toBe(true)
+    expect(ability.can("pay", new Invoice())).toBe(true)
+  })
+
+  it("keeps a `className` when a minifier renames the class", () => {
+    class Invoice {
+      static className = "Invoice"
+    }
+    Object.defineProperty(Invoice, "name", { value: "e" })
+
+    const ability = AbilityBuilder.define((can) => can("pay", "Invoice"))
+
+    expect(ability.can("pay", new Invoice())).toBe(true)
+  })
+
+  it("prefers `modelName` over `className`, and ignores an inherited `className`", () => {
+    class Both {
+      static modelName = "model"
+      static className = "class"
+    }
+    class Named {
+      static className = "Named"
+    }
+    class Unnamed extends Named {}
+
+    const ability = AbilityBuilder.define((can) => {
+      can("read", "model")
+      can("read", "Unnamed")
+    })
+
+    expect(ability.can("read", Both)).toBe(true)
+    expect(ability.can("read", Unnamed)).toBe(true)
+    expect(ability.can("read", Named)).toBe(false)
+  })
+
   it("does not fail on records without a class", () => {
     const ability = AbilityBuilder.define((can) => can("read", "all"))
 

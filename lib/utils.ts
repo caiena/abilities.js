@@ -12,7 +12,8 @@ export function wrapArray<T>(value: T | T[]): T[] {
 }
 
 // The name of a subject: a string is a name itself; a class (or a record, by its class) is
-// named by its static `modelName`, or else its class name.
+// named by its static `modelName`, or else its static `className` (both survive minification),
+// or else its class name (which minifiers may rename).
 export function getSubjectName(subject: any): string {
   if (!subject || typeof subject === "string") {
     return subject
@@ -24,7 +25,7 @@ export function getSubjectName(subject: any): string {
     return undefined as unknown as string // e.g. a record without a class (Object.create(null))
   }
 
-  return staticName(Type, "modelName") ?? Type.name
+  return staticName(Type, "modelName") ?? staticName(Type, "className") ?? Type.name
 }
 
 // A non-empty static name *of this class*: its own property, or computed by a getter (even an
