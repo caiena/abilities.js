@@ -286,6 +286,18 @@ describe("Ability", () => {
   })
 
   describe("rule precedence", () => {
+    it("lets a later `manage`/`all` rule override an earlier specific one, and vice versa", () => {
+      ability = AbilityBuilder.define((can, cannot) => {
+        cannot("delete", "Post")
+        can("manage", "all")
+        cannot("publish", "Post")
+      })
+
+      expect(ability.can("delete", "Post")).toBe(true)
+      expect(ability.can("publish", "Post")).toBe(false)
+      expect(ability.can("publish", "User")).toBe(true)
+    })
+
     it("checks every rule using logical OR operator (the order matters!)", () => {
       ability = AbilityBuilder.define((can) => {
         can("delete", "Post", { condition: (post) => post.creator === "me" })

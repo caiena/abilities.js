@@ -75,17 +75,18 @@ export type ConstructorOptions = {
   aliases?: Record<string, string | string[]>
 }
 
-// subject name -> action -> priority -> rule (sparse: priorities are the rule positions)
-type RuleIndex = Record<string, Record<string, Record<number, Rule>>>
+// subject name -> action -> positions (in definition order) of the rules for that pair
+type RuleIndex = Map<string, Map<string, number[]>>
 
 class Ability {
   readonly #subjectName: SubjectNameFn
   readonly #aliases: Aliases
 
   #originalRules: RuleParams[] = []
-  #indexedRules: RuleIndex = Object.create(null)
-  // subject name -> action -> rules, by priority (lazily filled cache of `#possibleRulesFor`)
-  #mergedRules = new Map<string, Map<string, Rule[]>>()
+  #rules: Rule[] = []
+  #index: RuleIndex = new Map()
+  // lazily filled cache of `#rulesFor`, by subject names and action
+  #cache = new Map<string, Rule[]>()
 
   // Registers an alias for every ability created *afterwards* (existing ones are not
   // affected). For a single ability, use the `aliases` constructor option instead.
@@ -119,8 +120,9 @@ class Ability {
     }
 
     this.#originalRules = rules.slice()
-    this.#mergedRules.clear()
-    this.#indexedRules = this.#buildIndex(rules)
+    this.#rules = rules.map((params) => new Rule(params))
+    this.#index = this.#buildIndex(this.#rules)
+    this.#cache.clear()
 
     return this
   }
@@ -149,7 +151,7 @@ class Ability {
 
   // the rule that decides a check (null: no rule applies, so it is not allowed)
   relevantRuleFor(action: string, subject: any): Rule | null {
-    for (const rule of this.#possibleRulesFor(action, subject)) {
+    for (const rule of this.#rulesFor(action, [this.#subjectName(subject)])) {
       if (rule.matches(subject)) {
         return rule
       }
@@ -158,61 +160,50 @@ class Ability {
     return null
   }
 
-  #buildIndex(rules: RuleParams[]): RuleIndex {
-    const indexedRules: RuleIndex = Object.create(null)
+  #buildIndex(rules: Rule[]): RuleIndex {
+    const index: RuleIndex = new Map()
 
-    for (let i = 0; i < rules.length; i++) {
-      const rule = new Rule(rules[i])
+    rules.forEach((rule, position) => {
       const actions = expandAliases(this.#aliases, rule.actions)
-      const subjects: string[] = wrapArray(rule.subject)
-      const priority = rules.length - i - 1
 
-      for (const subject of subjects) {
-        indexedRules[subject] ||= Object.create(null)
+      for (const subject of wrapArray<string>(rule.subject)) {
+        let byAction = index.get(subject)
+        if (!byAction) index.set(subject, (byAction = new Map()))
 
         for (const action of actions) {
-          indexedRules[subject][action] ||= Object.create(null)
-          indexedRules[subject][action][priority] = rule
+          let positions = byAction.get(action)
+          if (!positions) byAction.set(action, (positions = []))
+
+          positions.push(position)
         }
       }
-    }
+    })
 
-    return indexedRules
+    return index
   }
 
-  #possibleRulesFor(action: string, subject: any): Rule[] {
-    const subjectName = this.#subjectName(subject)
-    let byAction = this.#mergedRules.get(subjectName)
-
-    if (!byAction) {
-      byAction = new Map()
-      this.#mergedRules.set(subjectName, byAction)
-    }
-
-    let rules = byAction.get(action)
+  // The rules that may decide `action` on a subject named `subjectNames`, in precedence
+  // order: rules for those names or for "all", for that action or for "manage" (any
+  // action), the latest defined first.
+  #rulesFor(action: string, subjectNames: string[]): Rule[] {
+    const key = [...subjectNames, action].join("\0")
+    let rules = this.#cache.get(key)
 
     if (!rules) {
-      rules = this.#mergeRulesFor(action, subjectName)
-      byAction.set(action, rules)
+      const positions = new Set<number>()
+
+      for (const subject of [...subjectNames, "all"]) {
+        const byAction = this.#index.get(subject)
+
+        for (const position of byAction?.get(action) ?? []) positions.add(position)
+        for (const position of byAction?.get("manage") ?? []) positions.add(position)
+      }
+
+      rules = [...positions].sort((a, b) => b - a).map((position) => this.#rules[position])
+      this.#cache.set(key, rules)
     }
 
     return rules
-  }
-
-  #mergeRulesFor(action: string, subjectName: string): Rule[] {
-    const mergedRules: Rule[] = []
-
-    for (const subjectType of [subjectName, "all"]) {
-      const subjectRules = this.#indexedRules[subjectType]
-
-      if (subjectRules) {
-        Object.assign(mergedRules, subjectRules[action], subjectRules.manage)
-      }
-    }
-
-    // TODO: think whether there is a better way to prioritize rules
-    // or convert sparse array to regular one
-    return mergedRules.filter(Boolean)
   }
 }
 
