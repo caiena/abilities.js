@@ -157,6 +157,13 @@ describe("Ability", () => {
     expect(ability.can("read", "User")).toBe(true)
   })
 
+  it("has no event API (type-checked)", () => {
+    ability = new Ability([])
+
+    // @ts-expect-error: events were removed in 0.3.0
+    expect(ability.on).toBeUndefined()
+  })
+
   it("has no per-field checks (type-checked)", () => {
     ability = AbilityBuilder.define((can) => can("read", "Post"))
 
@@ -264,72 +271,6 @@ describe("Ability", () => {
 
         expect(() => ability.throwUnlessCan("update", "Post")).toThrow(NO_CARD_MESSAGE)
       })
-    })
-
-    describe("`update` method", () => {
-      let updateHandler: (payload: any) => void
-
-      beforeEach(() => {
-        updateHandler = vi.fn() // sinon.spy()
-      })
-
-      it('triggers "update" event', () => {
-        const rules = [] as Rule[]
-        ability.on("update", updateHandler)
-        ability.update(rules)
-
-        expect(updateHandler).toHaveBeenCalledWith({ ability, rules })
-      })
-
-      it('triggers "updated" event after rules have been updated', () => {
-        const rules = [] as Rule[]
-        ability.on("updated", updateHandler)
-        ability.update(rules)
-
-        expect(updateHandler).toHaveBeenCalledWith({ ability, rules })
-      })
-
-      it('allows to remove subscription to "update" event', () => {
-        const unsubscribe = ability.on("update", updateHandler)
-        unsubscribe()
-        ability.update([])
-
-        expect(updateHandler).not.toHaveBeenCalled()
-      })
-
-      it("does not remove 2nd subscription when unsubscribe called 2 times", () => {
-        const anotherHandler = vi.fn()
-        const unsubscribe = ability.on("update", updateHandler)
-
-        ability.on("update", anotherHandler)
-        unsubscribe()
-        unsubscribe()
-        ability.update([])
-
-        expect(updateHandler).not.toHaveBeenCalled()
-        expect(anotherHandler).toHaveBeenCalled()
-      })
-
-      it('invokes all subscribers even if they are changed during "emit" phase', () => {
-        const firstSubscription = setupListenerChangesInListener()
-        const secondSubscription = setupListenerChangesInListener()
-
-        ability.update([])
-
-        expect(firstSubscription).toHaveBeenCalled()
-        expect(secondSubscription).toHaveBeenCalled()
-      })
-
-      function setupListenerChangesInListener() {
-        const unsubscribe = vi.fn(
-          ability.on("update", function listen() {
-            unsubscribe()
-            ability.on("update", listen)
-          }),
-        )
-
-        return unsubscribe
-      }
     })
   })
 

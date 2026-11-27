@@ -76,10 +76,6 @@ export type ConstructorOptions = {
   aliases?: Record<string, string | string[]>
 }
 
-export type AbilityEvent = "update" | "updated"
-export type AbilityEventPayload = { rules: RuleParams[]; ability: Ability }
-export type AbilityEventHandler = (payload: AbilityEventPayload) => void
-
 // subject name -> action -> priority -> rule (sparse: priorities are the rule positions)
 type RuleIndex = Record<string, Record<string, Record<number, Rule>>>
 
@@ -87,7 +83,6 @@ class Ability {
   readonly #RuleType: typeof Rule
   readonly #subjectName: SubjectNameFn
   readonly #aliases: Aliases
-  readonly #events: Partial<Record<AbilityEvent, AbilityEventHandler[]>> = {}
 
   #originalRules: RuleParams[] = []
   #indexedRules: RuleIndex = Object.create(null)
@@ -121,17 +116,12 @@ class Ability {
       return this
     }
 
-    const payload = { rules, ability: this }
-
-    this.emit("update", payload)
     this.#originalRules = rules.slice(0)
     this.#mergedRules.clear()
 
     const index = this.buildIndexFor(rules)
 
     this.#indexedRules = index.rules
-
-    this.emit("updated", payload)
 
     return this
   }
@@ -241,38 +231,6 @@ class Ability {
         subject,
         subjectName: this.#subjectName(subject),
       })
-    }
-  }
-
-  on(event: AbilityEvent, handler: AbilityEventHandler): () => void {
-    const handlers = (this.#events[event] ||= [])
-    let isAttached = true
-
-    handlers.push(handler)
-
-    // Retorna uma função que, quando invocada, "desliga" o listener
-    // ex:
-    //   // inscreva seu listener, retornando o hook para remover inscrição
-    //   let unsubscribe = ability.on("update", doSomething)
-    //
-    //   // faça alguma coisa...
-    //
-    //   // quando necessário, desinscreva seu listener
-    //   unsubscribe()
-    //
-    return () => {
-      if (isAttached) {
-        handlers.splice(handlers.indexOf(handler), 1)
-        isAttached = false
-      }
-    }
-  }
-
-  emit(event: AbilityEvent, payload: AbilityEventPayload): void {
-    const handlers = this.#events[event]
-
-    if (handlers) {
-      handlers.slice(0).forEach((handler) => handler(payload))
     }
   }
 }
