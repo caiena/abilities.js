@@ -571,7 +571,7 @@ describe("subject class inheritance", () => {
     class Video extends Item {
       static modelName = "storage.Video"
     }
-    class Clip extends Video {} // inherits modelName "storage.Video"
+    class Clip extends Video {} // named "Clip": an inherited plain modelName is the parent's
 
     const ability = AbilityBuilder.define((can) => can("show", "storage.Item"))
 
@@ -607,6 +607,52 @@ describe("subject class inheritance", () => {
     expect(() => ability.throwUnlessCan("delete", new Album())).toThrow(
       'Cannot execute "delete" on "Album"',
     )
+  })
+})
+
+describe("subject names", () => {
+  it("does not name a subclass after a static name inherited from its parent", () => {
+    class Video {
+      static modelName = "storage.Video"
+    }
+    class Clip extends Video {}
+
+    const ability = AbilityBuilder.define((can) => can("delete", Clip))
+
+    expect(ability.can("delete", new Clip())).toBe(true)
+    expect(ability.can("delete", new Video())).toBe(false)
+    expect(ability.can("delete", "storage.Video")).toBe(false)
+  })
+
+  it("uses static names computed by a getter, for each subclass", () => {
+    class Model {
+      static get modelName() {
+        return `app.${this.name}`
+      }
+    }
+    class Item extends Model {}
+
+    const ability = AbilityBuilder.define((can) => can("show", Item))
+
+    expect(ability.can("show", "app.Item")).toBe(true)
+    expect(ability.can("show", new Item())).toBe(true)
+    expect(ability.can("show", new Model())).toBe(false)
+  })
+
+  it("ignores blank static names", () => {
+    class Post {
+      static modelName = ""
+    }
+
+    const ability = AbilityBuilder.define((can) => can("read", Post))
+
+    expect(ability.can("read", "Post")).toBe(true)
+  })
+
+  it("does not fail on records without a class", () => {
+    const ability = AbilityBuilder.define((can) => can("read", "all"))
+
+    expect(ability.can("read", Object.create(null))).toBe(true)
   })
 })
 

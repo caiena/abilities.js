@@ -11,6 +11,8 @@ export function wrapArray<T>(value: T | T[]): T[] {
   return Array.isArray(value) ? value : [value]
 }
 
+// The name of a subject: a string is a name itself; a class (or a record, by its class) is
+// named by its static `modelName`, or else its class name.
 export function getSubjectName(subject: any): string {
   if (!subject || typeof subject === "string") {
     return subject
@@ -18,7 +20,31 @@ export function getSubjectName(subject: any): string {
 
   const Type = typeof subject === "object" ? subject.constructor : subject
 
-  return Type.modelName || (Type.name as string)
+  if (typeof Type !== "function") {
+    return undefined as unknown as string // e.g. a record without a class (Object.create(null))
+  }
+
+  return staticName(Type, "modelName") ?? Type.name
+}
+
+// A non-empty static name *of this class*: its own property, or computed by a getter (even an
+// inherited one, which computes it for this class). A plain value inherited from a parent
+// class names the parent, not this class.
+function staticName(Type: Function, key: string): string | undefined {
+  for (let owner = Type; isClass(owner); owner = Object.getPrototypeOf(owner)) {
+    const descriptor = Object.getOwnPropertyDescriptor(owner, key)
+    if (!descriptor) continue
+
+    const value = descriptor.get
+      ? descriptor.get.call(Type)
+      : owner === Type
+        ? descriptor.value
+        : undefined
+
+    return typeof value === "string" && value !== "" ? value : undefined
+  }
+
+  return undefined
 }
 
 export function clone<T>(object: T): T {
