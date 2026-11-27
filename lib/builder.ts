@@ -1,4 +1,4 @@
-import { Ability, type ConstructorOptions as AbilityConstructorOptions } from "./ability.ts"
+import { Ability, type AbilityOptions } from "./ability.ts"
 import type { SubjectNameFn } from "./ability.ts"
 import { Rule, type Condition } from "./rule.ts"
 import { getSubjectName, wrapArray } from "./utils.ts"
@@ -22,7 +22,7 @@ class AbilityBuilder {
 
   rules: Rule[] = []
 
-  static define(fn: DefineFn, options: AbilityConstructorOptions = {}): Ability {
+  static define(fn: DefineFn, options: AbilityOptions = {}): Ability {
     // the same subject naming for rules (here) and checks (Ability)
     const builder = new this({ subjectName: options.subjectName })
     fn(builder.can.bind(builder), builder.cannot.bind(builder))
@@ -68,7 +68,7 @@ class AbilityBuilder {
   ): Rule {
     if (!isStringOrNonEmptyArray(actions)) {
       throw new TypeError(
-        "AbilityBuilder#can expects the first parameter to be an action or array of actions",
+        "[abilities] AbilityBuilder#can expects the first parameter to be an action or array of actions",
       )
     }
 
@@ -76,7 +76,7 @@ class AbilityBuilder {
 
     if (!isStringOrNonEmptyArray(subjectNames)) {
       throw new TypeError(
-        "AbilityBuilder#can expects the second argument to be a subject name/type or an array of subject names/types",
+        "[abilities] AbilityBuilder#can expects the second argument to be a subject name/type or an array of subject names/types",
       )
     }
 

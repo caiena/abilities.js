@@ -3,7 +3,6 @@ import { isObject, wrapArray } from "./utils.ts"
 // A rule condition: a predicate on the *record* being checked.
 //   can("update", Post, { condition: (post) => post.state === "draft" })
 export type Condition<T = any> = (record: T) => boolean
-export type ConditionFn<T = any> = Condition<T>
 
 // plain rule data, as accepted by `new Ability(rules)` (Rule instances also fit)
 export type RuleParams = {

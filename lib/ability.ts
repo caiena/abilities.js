@@ -1,75 +1,11 @@
 import { ForbiddenError } from "./errors.ts"
 import { Rule, type RuleParams } from "./rule.ts"
+import { ALIASES, addAlias, expandAliases, type Aliases } from "./aliases.ts"
 import { wrapArray, getSubjectName, clone } from "./utils.ts"
-
-const ALIASES: Aliases = {
-  crud: ["create", "read", "update", "delete"],
-}
-
-type Aliases = Record<string, string[]>
-
-// actions plus everything they alias to, each action once (also terminates on cycles)
-function expandAliases(aliases: Aliases, rawActions: string | string[]): string[] {
-  const actions = new Set<string>(wrapArray(rawActions))
-
-  // a Set iterator also visits the items added while iterating
-  for (const action of actions) {
-    if (Object.hasOwn(aliases, action)) {
-      for (const aliased of aliases[action]) actions.add(aliased)
-    }
-  }
-
-  return [...actions]
-}
-
-// alias path from `from` to `to` (e.g. ["a", "b", "to"]), or null if unreachable
-function aliasPath(
-  aliases: Aliases,
-  from: string,
-  to: string,
-  seen = new Set<string>(),
-): string[] | null {
-  if (from === to) return [from]
-  if (seen.has(from) || !Object.hasOwn(aliases, from)) return null
-
-  seen.add(from)
-
-  for (const next of aliases[from]) {
-    const path = aliasPath(aliases, next, to, seen)
-    if (path) return [from, ...path]
-  }
-
-  return null
-}
-
-function addAlias(aliases: Aliases, alias: string, actions: string | string[]) {
-  const aliased: string[] = wrapArray(actions)
-
-  validateAlias(aliases, alias, aliased)
-  aliases[alias] = aliased
-}
-
-function validateAlias(aliases: Aliases, alias: string, actions: string[]) {
-  if (alias === "manage" || actions.includes("manage")) {
-    throw new Error('Cannot add alias for "manage" action because it represents any action')
-  }
-
-  for (const action of actions) {
-    const path = aliasPath(aliases, action, alias)
-
-    if (path?.length === 1) {
-      throw new Error(`Attempt to alias action to itself: ${alias} -> ${actions.toString()}`)
-    }
-
-    if (path) {
-      throw new Error(`Alias cycle: ${[alias, ...path].join(" -> ")}`)
-    }
-  }
-}
 
 export type SubjectNameFn = (subject: any) => string
 
-export type ConstructorOptions = {
+export type AbilityOptions = {
   subjectName?: SubjectNameFn
   // aliases for this ability only, added to the global ones (`Ability.addAlias`)
   aliases?: Record<string, string | string[]>
@@ -97,7 +33,7 @@ class Ability {
 
   constructor(
     rules: RuleParams[] = [],
-    { subjectName = getSubjectName, aliases = {} }: ConstructorOptions = {},
+    { subjectName = getSubjectName, aliases = {} }: AbilityOptions = {},
   ) {
     this.#subjectName = subjectName
     this.#aliases = clone(ALIASES)
@@ -116,7 +52,7 @@ class Ability {
 
   update(rules: RuleParams[]): this {
     if (!Array.isArray(rules)) {
-      return this
+      throw new TypeError("[abilities] Ability#update expects an array of rules")
     }
 
     this.#originalRules = rules.slice()

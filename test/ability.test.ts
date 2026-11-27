@@ -94,6 +94,26 @@ describe("Ability", () => {
     )
   })
 
+  it("rejects anything but a list of rules in `update`", () => {
+    ability = new Ability([])
+
+    expect(() => ability.update(undefined as any)).toThrow(TypeError)
+  })
+
+  it("prefixes every error it throws with [abilities]", () => {
+    const misuses = [
+      () => Ability.addAlias("manage", "read"),
+      () => Ability.addAlias("loop", "loop"),
+      () => new Ability([], { aliases: { ping: "pong", pong: "ping" } }),
+      () => new Ability([]).update(null as any),
+      () => AbilityBuilder.define((can) => can([], "Post")),
+      () => AbilityBuilder.define((can) => can("read", [])),
+      () => AbilityBuilder.define((can) => can("read", "Post", { condition: {} as any })),
+    ]
+
+    for (const misuse of misuses) expect(misuse).toThrow(/^\[abilities\] /)
+  })
+
   it("exposes only its checking API", () => {
     expect(Object.getOwnPropertyNames(Ability.prototype).sort()).toEqual([
       "can",
