@@ -9,7 +9,6 @@ export type ConditionFn<T = any> = Condition<T>
 export type RuleParams = {
   actions: string | string[]
   subject: any
-  fields?: string[]
   inverted?: boolean
   condition?: Condition | null
   reason?: string
@@ -28,7 +27,6 @@ function describeValue(value: unknown): string {
 class Rule {
   actions: string[]
   subject: any
-  fields: string[] | undefined
   inverted: boolean
   condition: Condition | undefined
   reason: string | undefined
@@ -36,7 +34,6 @@ class Rule {
   constructor(params: RuleParams) {
     this.actions = wrapArray(params.actions)
     this.subject = params.subject
-    this.fields = params.fields ? wrapArray(params.fields) : undefined
     this.inverted = !!params.inverted
     this.condition = params.condition ?? undefined
     this.reason = params.reason
@@ -61,16 +58,6 @@ class Rule {
     if (!isRecord(target)) return !this.inverted
 
     return !!this.condition(target)
-  }
-
-  // TODO: revisar esse método.
-  isRelevantFor(field?: string): boolean {
-    if (!this.fields) return true
-    // XXX: se for uma regra de "negação" (inverted), ela é relevante mesmo que não tenha relação com o field
-    if (field == null) return !this.inverted
-
-    // somente se tiver relação com o field
-    return this.fields.indexOf(field) !== -1
   }
 }
 

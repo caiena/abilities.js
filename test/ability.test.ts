@@ -157,6 +157,13 @@ describe("Ability", () => {
     expect(ability.can("read", "User")).toBe(true)
   })
 
+  it("has no per-field checks (type-checked)", () => {
+    ability = AbilityBuilder.define((can) => can("read", "Post"))
+
+    // @ts-expect-error: there is no third `field` argument
+    expect(ability.can("read", "Post", "title")).toBe(true)
+  })
+
   it("does not mix up subject/action pairs containing underscores", () => {
     ability = new Ability([{ actions: "b", subject: "A_x" }])
 

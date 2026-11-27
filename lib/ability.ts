@@ -93,7 +93,6 @@ class Ability {
   #indexedRules: RuleIndex = Object.create(null)
   // subject name -> action -> rules, by priority (lazily filled cache of `possibleRulesFor`)
   #mergedRules = new Map<string, Map<string, Rule[]>>()
-  #hasPerFieldRules = false
 
   // Registers an alias for every ability created *afterwards* (existing ones are not
   // affected). For a single ability, use the `aliases` constructor option instead.
@@ -131,7 +130,6 @@ class Ability {
     const index = this.buildIndexFor(rules)
 
     this.#indexedRules = index.rules
-    this.#hasPerFieldRules = index.hasPerFieldRules
 
     this.emit("updated", payload)
 
@@ -140,12 +138,10 @@ class Ability {
 
   buildIndexFor(rules: RuleParams[]): {
     isAllInverted: boolean
-    hasPerFieldRules: boolean
     rules: RuleIndex
   } {
     const indexedRules: RuleIndex = Object.create(null)
     let isAllInverted = true
-    let hasPerFieldRules = false
 
     for (let i = 0; i < rules.length; i++) {
       const rule = new this.#RuleType(rules[i])
@@ -154,10 +150,6 @@ class Ability {
       const priority = rules.length - i - 1
 
       isAllInverted = !!(isAllInverted && rule.inverted)
-
-      if (!hasPerFieldRules && rule.fields) {
-        hasPerFieldRules = true
-      }
 
       for (const subject of subjects) {
         indexedRules[subject] ||= Object.create(null)
@@ -171,7 +163,6 @@ class Ability {
 
     return {
       isAllInverted,
-      hasPerFieldRules,
       rules: indexedRules,
     }
   }
@@ -184,20 +175,14 @@ class Ability {
     return this.#originalRules
   }
 
-  can(action: string, subject: any, field?: string): boolean {
-    if (field && typeof field !== "string") {
-      throw new Error(
-        "[abilities]: Ability.can(action, subject, field) expects 3rd parameter (field) to be a string.",
-      )
-    }
-
-    const rule = this.relevantRuleFor(action, subject, field)
+  can(action: string, subject: any): boolean {
+    const rule = this.relevantRuleFor(action, subject)
 
     return !!rule && !rule.inverted
   }
 
-  relevantRuleFor(action: string, subject: any, field?: string): Rule | null {
-    const rules = this.rulesFor(action, subject, field)
+  relevantRuleFor(action: string, subject: any): Rule | null {
+    const rules = this.possibleRulesFor(action, subject)
 
     for (const rule of rules) {
       if (rule.matches(subject)) {
@@ -243,29 +228,18 @@ class Ability {
     return mergedRules.filter(Boolean)
   }
 
-  rulesFor(action: string, subject: any, field?: string): Rule[] {
-    const rules = this.possibleRulesFor(action, subject)
-
-    if (!this.#hasPerFieldRules) {
-      return rules
-    }
-
-    return rules.filter((rule) => rule.isRelevantFor(field))
+  cannot(action: string, subject: any): boolean {
+    return !this.can(action, subject)
   }
 
-  cannot(action: string, subject: any, field?: string): boolean {
-    return !this.can(action, subject, field)
-  }
-
-  throwUnlessCan(action: string, subject: any, field?: string): void {
-    const rule = this.relevantRuleFor(action, subject, field)
+  throwUnlessCan(action: string, subject: any): void {
+    const rule = this.relevantRuleFor(action, subject)
 
     if (rule == null || rule.inverted) {
       throw new ForbiddenError(rule?.reason, {
         action,
         subject,
         subjectName: this.#subjectName(subject),
-        field,
       })
     }
   }
