@@ -1,4 +1,7 @@
 export * from "./ability.ts"
 export * from "./builder.ts"
+export * from "./combined-ability.ts"
 export * from "./errors.ts"
+export * from "./registry.ts"
+export * from "./role.ts"
 export * from "./rule.ts"

@@ -15,7 +15,7 @@ export type RuleOptions<T = any> = { condition?: Condition<T>; reason?: string }
 // the record type of a subject: instances of a class, `any` for subject names
 export type RecordOf<S> = S extends abstract new (...args: any) => infer R ? R : any
 
-type DefineFn = (can: AbilityBuilder["can"], cannot: AbilityBuilder["cannot"]) => void
+export type DefineFn = (can: AbilityBuilder["can"], cannot: AbilityBuilder["cannot"]) => void
 
 class AbilityBuilder {
   readonly #subjectName: SubjectNameFn

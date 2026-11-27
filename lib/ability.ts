@@ -5,6 +5,13 @@ import { wrapArray, getSubjectName, subjectNames, clone } from "./utils.ts"
 
 export type SubjectNameFn = (subject: any) => string
 
+// what checks need from an ability: Ability, and CombinedAbility (several roles)
+export interface AbilityLike {
+  can(action: string, subject: any): boolean
+  cannot(action: string, subject: any): boolean
+  throwUnlessCan(action: string, subject: any): void
+}
+
 export type AbilityOptions = {
   subjectName?: SubjectNameFn
   // aliases for this ability only, added to the global ones (`Ability.addAlias`)
@@ -14,7 +21,7 @@ export type AbilityOptions = {
 // subject name -> action -> positions (in definition order) of the rules for that pair
 type RuleIndex = Map<string, Map<string, number[]>>
 
-class Ability {
+class Ability implements AbilityLike {
   readonly #subjectName: SubjectNameFn
   readonly #aliases: Aliases
 
