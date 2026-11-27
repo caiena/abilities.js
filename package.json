@@ -1,16 +1,16 @@
 {
-  "name": "abilities",
-  "version": "0.0.0",
-  "description": "A starter for creating a TypeScript package.",
-  "homepage": "https://github.com/author/library#readme",
+  "name": "@caiena/abilities",
+  "version": "0.3.0-beta.1",
+  "description": "Control actions over resources: define what users can do, check it anywhere",
+  "homepage": "https://github.com/caiena/abilities.js#readme",
   "bugs": {
-    "url": "https://github.com/author/library/issues"
+    "url": "https://github.com/caiena/abilities.js/issues"
   },
   "license": "MIT",
-  "author": "Author Name <author.name@mail.com>",
+  "author": "Caiena",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/author/library.git"
+    "url": "git+https://github.com/caiena/abilities.js.git"
   },
   "files": [
     "dist"
@@ -44,6 +44,11 @@
       "name": "npm",
       "version": "11.20.0",
       "onFail": "download"
+    },
+    "runtime": {
+      "name": "node",
+      "version": ">=26.13.1",
+      "onFail": "error"
     }
   }
 }
