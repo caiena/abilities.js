@@ -41,6 +41,10 @@ the browser. TypeScript, ESM only, no runtime dependencies.
   `Buffer`, `Error.captureStackTrace`... and no `console.*` (lint error).
 - Rule conditions are functions `(record) => boolean`, evaluated against records (objects) only;
   checks with a subject name or class are type-level checks and never call the condition.
+- Subjects match rules by name (static `modelName` or class name); rules on a class also apply
+  to its subclasses. Multiple roles: `Role` subclasses with an explicit static `roleName`,
+  registered in a `RoleRegistry` (`Role.$registry` by default); `abilityFor` combines them (any
+  role allows; roles are independent).
 - Style: oxfmt with double quotes and no semicolons (`vp check --fix`). Explicit types on exported
   functions and methods.
 - Each fix or feature comes with a test that fails without it. Before committing: `vp check`,

@@ -20,6 +20,21 @@
   class itself as the record, so `can(action, Post)` could return the opposite of
   `can(action, "Post")`. Helpers that guarded conditions against class subjects (such as
   `typeof subject == "function" ? … : …`) keep working but are no longer needed.
+- **Rules on a class apply to its subclasses** (like CanCanCan): `can("read", Work)` now also allows
+  `can("read", new Album())` for `class Album extends Work`. Review rules on base classes. Subjects
+  still match by name, so classes sharing a name (no distinct static `modelName`) share rules, now
+  including their subclasses.
+- **Per-field rules are removed**: `can`, `cannot`, `throwUnlessCan` and `relevantRuleFor` take
+  `(action, subject)` only; `Rule#fields`, `Rule#isRelevantFor`, `RuleParams.fields` and
+  `ForbiddenError#field` are gone (no builder API could define fields).
+- **Events are removed**: `ability.on("update" | "updated")`, `emit` and their types.
+- **Smaller `Ability` API**: `can`, `cannot`, `throwUnlessCan`, `relevantRuleFor`, `update`, `rules`
+  and the static `addAlias`. `buildIndexFor`, `expandActions`, `possibleRulesFor`, `mergeRulesFor`
+  and `rulesFor` are private or gone, as is the `RuleType` option; `rules` returns a read-only
+  copy.
+- `update()` throws a `TypeError` for anything but an array (it silently did nothing), and every
+  error thrown by the library starts with `[abilities]`.
+- Renamed types: `ConstructorOptions` -> `AbilityOptions`, `ConditionFn` -> `Condition`.
 - A condition receives the record only (an unused second `fields` argument was declared, never
   passed).
 - `can([], …)` and `can(…, [])` (empty lists of actions or subjects) throw a `TypeError`.
@@ -31,13 +46,17 @@
 
 ### Added
 
+- **Roles**: `Role` (an `Ability` per role, with a static `roleName` and `build(user, options)`),
+  `RoleRegistry` (`register`, `lookup`, `has`, `roleNames`, `clear`), the default `Role.$registry`,
+  and `abilityFor(user, roleNames)`, returning a `CombinedAbility` that allows what any role allows
+  (unknown role names are skipped). `AbilityLike` is the interface both abilities implement.
 - Condition records are typed after the rule's subject: `can("update", Post, { condition: (post) => … })`
   types `post` as `Post`; several classes give a union.
 - `aliases` option, for aliases of a single ability: `new Ability(rules, { aliases })`,
   `AbilityBuilder.define(fn, { aliases })`.
 - `AbilityBuilder.extract({ subjectName })`.
-- Exported types: `RuleParams`, `RuleOptions`, `RecordOf`, `Condition`, `ConstructorOptions`,
-  `SubjectNameFn`, `AbilityEvent`, `AbilityEventPayload`, `AbilityEventHandler`,
+- Exported types: `RuleParams`, `RuleOptions`, `RecordOf`, `Condition`, `DefineFn`,
+  `AbilityOptions`, `SubjectNameFn`, `AbilityLike`, `RoleClass`, `AbilityForOptions`,
   `ForbiddenErrorOptions`.
 
 ### Fixed
@@ -53,8 +72,7 @@
   ignored their condition in `rule.matches(record)`.
 - `AbilityBuilder.define(fn, { subjectName })` used the custom naming for checks but not for rules,
   so they never matched.
-- `ConstructorOptions` types: `RuleType` was typed as a `Rule` instance, and all options were
-  required.
+- The ability options were all required at the type level.
 
 ### Tooling
 

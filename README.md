@@ -83,8 +83,28 @@ class Post {
 ```
 
 > [!TIP]
-> Declare a static `modelName` in your models: minifiers rename classes, so production builds
-> would otherwise see names like `"e"` (in `ForbiddenError#subjectName`, for instance).
+> Declare a static, distinct `modelName` in your models (e.g. `"cms.Event"`): rules match subjects
+> **by name**, so two classes with the same name share rules, and minifiers rename classes (a
+> production build would see names like `"e"`).
+
+**Rules on a class apply to its subclasses**, like in CanCanCan: for a class or a record, the
+subject's own name is looked up, then each ancestor class's.
+
+```ts
+class Work {}
+class Album extends Work {}
+
+const ability = AbilityBuilder.define((can, cannot) => {
+  can("read", Work)
+  cannot("delete", Album)
+})
+
+ability.can("read", new Album()) // true: a rule on Work
+ability.can("read", "Album") // false: subject names (strings) have no hierarchy
+```
+
+Precedence is still definition order: a later rule on a subclass overrides an earlier one on its
+parent, and vice versa.
 
 A custom naming function can be given with the `subjectName` option, used for both rules and checks:
 
@@ -167,19 +187,71 @@ try {
 }
 ```
 
-### Updating rules
+### Roles
 
-`ability.update(rules)` replaces the rules of an existing ability (e.g. after the user's roles
-change), emitting `"update"` before and `"updated"` after:
+A user with several roles gets the abilities of all of them. Each role is a `Role` subclass, named
+by a static `roleName` (as in the user's roles) and building its rules for a user:
 
 ```ts
-const { can, rules } = AbilityBuilder.extract()
-can("read", Post)
+import { Role } from "@caiena/abilities"
 
-const unsubscribe = ability.on("updated", ({ ability, rules }) => refreshMenu())
-ability.update(rules)
-unsubscribe()
+class AdminRole extends Role {
+  static readonly roleName = "admin"
+
+  static override build(user: User) {
+    return this.define((can) => can("manage", "all"))
+  }
+}
+
+class AuthorRole extends Role {
+  static readonly roleName = "author"
+
+  static override build(user: User) {
+    return this.define((can, cannot) => {
+      can("read", Post)
+      can("update", Post, { condition: (post) => post.authorId === user.id })
+      cannot("delete", Post, { reason: "Authors cannot delete posts" })
+    })
+  }
+}
+
+Role.$registry.register(AdminRole, AuthorRole)
+
+const ability = Role.abilityFor(user, ["author", "reviewer"])
+ability.can("update", post) // allowed if any of the roles allows it
+ability.roleNames // ["author"]: unknown names ("reviewer") are skipped
 ```
+
+- **Roles are independent**: a role's `cannot` restricts only that role's own `can`s; another role
+  may still allow the action.
+- `abilityFor(user, roleNames, { buildOptions, onUnknownRole })` passes `buildOptions` to each
+  role's `build(user, buildOptions)`, and calls `onUnknownRole(name)` for names with no registered
+  role.
+- `throwUnlessCan` throws the denial of the first role giving a `reason`.
+- `Role.$registry` is a default registry shared by every subclass. An app's base role can have its
+  own, typed after it (to look up app-specific role metadata):
+
+  ```ts
+  class AppRole extends Role {
+    static readonly registry = new RoleRegistry<typeof AppRole>()
+    static override get $registry() {
+      return this.registry
+    }
+
+    static get homePage(): string {
+      return "/"
+    }
+  }
+
+  AppRole.$registry.lookup("author")?.homePage
+  ```
+
+Both `Ability` and the combined ability implement `AbilityLike` (`can`, `cannot`,
+`throwUnlessCan`).
+
+### Updating rules
+
+`ability.update(rules)` replaces the rules of an existing ability.
 
 `new Ability(rules, options?)` builds an ability from rules directly — `Rule` instances or plain
 `{ actions, subject, condition?, inverted?, reason? }` objects.
