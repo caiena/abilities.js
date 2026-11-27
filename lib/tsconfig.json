@@ -1,0 +1,8 @@
+{
+  // browser library: no Node.js globals (process, Buffer...) in lib/
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "types": []
+  },
+  "include": ["."]
+}

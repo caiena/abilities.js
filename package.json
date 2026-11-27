@@ -28,11 +28,15 @@
     "dev": "vp pack --watch",
     "test": "vp test",
     "check": "vp check",
-    "prepublishOnly": "vp run build",
-    "prepare": "vp config"
+    "prepublishOnly": "vp check && vp test && vp pack",
+    "prepare": "vp config",
+    "test:watch": "vp test watch",
+    "check:fix": "vp check --fix"
   },
   "devDependencies": {
+    "@arethetypeswrong/core": "^0.18.5",
     "@types/node": "^26.6.5",
+    "publint": "^0.3.25",
     "typescript": "^7.0.2",
     "vite-plus": "1.8.0"
   },

@@ -16,12 +16,19 @@ export default defineConfig({
       generator: "tsgo",
     },
     exports: true,
+    // validate the published package: package.json fields, and types resolution
+    publint: true,
+    attw: { profile: "esm-only", level: "error" },
   },
   lint: {
     options: {
       typeAware: true,
       typeCheck: true,
     },
+    overrides: [
+      // library code must not log to the consumer apps' console
+      { files: ["lib/**"], rules: { "no-console": "error" } },
+    ],
   },
   fmt: {
     semi: false,
