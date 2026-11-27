@@ -19,6 +19,8 @@ export type DefineFn = (can: AbilityBuilder["can"], cannot: AbilityBuilder["cann
 
 class AbilityBuilder {
   readonly #subjectName: SubjectNameFn
+  // the classes rules were given for, by name (see #checkClassName)
+  readonly #classesByName = new Map<string, Function>()
 
   rules: Rule[] = []
 
@@ -72,7 +74,8 @@ class AbilityBuilder {
       )
     }
 
-    const subjectNames = ([] as any[]).concat(subject).map(this.#subjectName)
+    const subjects = ([] as any[]).concat(subject)
+    const subjectNames = subjects.map(this.#subjectName)
 
     if (!isStringOrNonEmptyArray(subjectNames)) {
       throw new TypeError(
@@ -80,8 +83,12 @@ class AbilityBuilder {
       )
     }
 
-    // XXX: everything goes through the constructor, which derives the rule's matcher
-    // from its condition (assigning `rule.condition` afterwards left it stale)
+    subjects.forEach((Type, i) => {
+      if (typeof Type === "function") this.#checkClassName(Type, subjectNames[i])
+    })
+
+    // XXX: everything goes through the constructor (which validates the condition):
+    // assigning `rule.condition` afterwards would skip it
     const rule = new Rule({
       actions: wrapArray(actions),
       subject: subjectNames,
@@ -93,6 +100,20 @@ class AbilityBuilder {
     this.rules.push(rule)
 
     return rule
+  }
+
+  // Rules match subjects by name, so two different classes named alike would share rules
+  // (e.g. two `Event` classes from different modules): reject that.
+  #checkClassName(Type: Function, name: string): void {
+    const named = this.#classesByName.get(name)
+
+    if (named && named !== Type) {
+      throw new Error(
+        `[abilities] Two different classes are named "${name}": give them distinct static className (or modelName) values`,
+      )
+    }
+
+    this.#classesByName.set(name, Type)
   }
 }
 

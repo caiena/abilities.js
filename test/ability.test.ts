@@ -691,6 +691,37 @@ describe("subject names", () => {
     expect(ability.can("read", Named)).toBe(false)
   })
 
+  it("rejects rules on two different classes with the same name", () => {
+    const entries = { Event: class Event {} }
+    const cms = { Event: class Event {} }
+
+    expect(() =>
+      AbilityBuilder.define((can) => {
+        can("update", entries.Event)
+        can("read", cms.Event)
+      }),
+    ).toThrow(
+      '[abilities] Two different classes are named "Event": give them distinct static className (or modelName) values',
+    )
+  })
+
+  it("accepts the same class twice, a class and a subject name, and renamed classes", () => {
+    class Event {}
+    const cms = {
+      Event: class Event {
+        static className = "cms.Event"
+      },
+    }
+
+    expect(() =>
+      AbilityBuilder.define((can) => {
+        can("update", Event)
+        can("read", [Event, "Event"])
+        can("read", cms.Event)
+      }),
+    ).not.toThrow()
+  })
+
   it("does not fail on records without a class", () => {
     const ability = AbilityBuilder.define((can) => can("read", "all"))
 
