@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from "vite-plus/test"
-import { AbilityBuilder, ForbiddenError, Ability, Rule } from "../lib/index.ts"
+import { AbilityBuilder, ForbiddenError, Ability, Rule, type RuleParams } from "../lib/index.ts"
 
 class Post {
   creator?: string
@@ -94,16 +94,27 @@ describe("Ability", () => {
     )
   })
 
-  it("expands each aliased action once", () => {
-    ability = AbilityBuilder.define((can) => can(["crud", "read", "crud"], "Post"))
-
-    expect(ability.expandActions(["crud", "read", "crud"])).toEqual([
-      "crud",
-      "read",
-      "create",
+  it("exposes only its checking API", () => {
+    expect(Object.getOwnPropertyNames(Ability.prototype).sort()).toEqual([
+      "can",
+      "cannot",
+      "constructor",
+      "relevantRuleFor",
+      "rules",
+      "throwUnlessCan",
       "update",
-      "delete",
     ])
+
+    // @ts-expect-error: the RuleType option was removed in 0.3.0
+    expect(() => new Ability([], { RuleType: Rule })).not.toThrow()
+  })
+
+  it("does not let callers change its rules through `rules`", () => {
+    ability = AbilityBuilder.define((can) => can("read", "Post"))
+    ;(ability.rules as RuleParams[]).length = 0
+
+    expect(ability.rules).toHaveLength(1)
+    expect(ability.can("read", "Post")).toBe(true)
   })
 
   it("provides predefined `crud` alias for `create`, `read`, `update` and `delete` actions", () => {
