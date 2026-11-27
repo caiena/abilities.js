@@ -13,7 +13,8 @@
     "url": "git+https://github.com/caiena/abilities.js.git"
   },
   "files": [
-    "dist"
+    "dist",
+    "CHANGELOG.md"
   ],
   "type": "module",
   "exports": {

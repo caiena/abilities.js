@@ -29,3 +29,20 @@ release. Add a tool name to select part of the graph. For example, run
 - [ ] If setup, runtime, or package-manager behavior looks wrong, run `vp env doctor` and include its output when asking for help.
 
 <!--VITE PLUS END-->
+
+# @caiena/abilities
+
+Authorization library (define what users can do, check it anywhere), used by Caiena's Vue apps in
+the browser. TypeScript, ESM only, no runtime dependencies.
+
+- Source in `lib/`, tests in `test/` (`*.test.ts`). Public API: `lib/index.ts`.
+- Node.js from `.tool-versions` (asdf). npm is the package manager.
+- `lib/` runs in browsers: it has no Node.js types (`lib/tsconfig.json`), so no `process`,
+  `Buffer`, `Error.captureStackTrace`... and no `console.*` (lint error).
+- Rule conditions are functions `(record) => boolean`, evaluated against records (objects) only;
+  checks with a subject name or class are type-level checks and never call the condition.
+- Style: oxfmt with double quotes and no semicolons (`vp check --fix`). Explicit types on exported
+  functions and methods.
+- Each fix or feature comes with a test that fails without it. Before committing: `vp check`,
+  `vp test`, `vp pack` (validates the package with publint and arethetypeswrong).
+- User-facing changes go in `CHANGELOG.md`, breaking ones with a migration example.
