@@ -66,6 +66,11 @@ You can check against:
 - a **class** (`Post`) or **subject name** (`"Post"`): a _type-level_ check — "can this user ever do
   this to a Post?", e.g. to show a button or guard a route before any record is loaded.
 
+> [!WARNING]
+> A type-level check is a gate, not the decision: with a conditional `can`, it answers `true`
+> because _some_ records may be allowed (see [Conditions](#conditions)). Check again with the record
+> once it is loaded.
+
 ### Subjects
 
 Rules match subjects **by name**. A subject is named after:
@@ -231,7 +236,8 @@ ability.roleNames // ["author"]: unknown names ("reviewer") are skipped
 ```
 
 - **Roles are independent**: a role's `cannot` restricts only that role's own `can`s; another role
-  may still allow the action.
+  may still allow the action. A user gets the union of their roles, conditions included: a role's
+  unconditional `can` allows what another role allows only under a condition.
 - `abilityFor(user, roleNames, { buildOptions, onUnknownRole })` passes `buildOptions` to each
   role's `build(user, buildOptions)`, and calls `onUnknownRole(name)` for names with no registered
   role.
