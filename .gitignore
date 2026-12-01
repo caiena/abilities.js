@@ -5,3 +5,9 @@ dist
 !.vscode/
 !.vscode/settings.json
 !.vscode/extensions.json
+coverage
+*.tgz
+
+# local notes (consumer apps, paths): not for a public repo
+CLAUDE.local.md
+*.local.md

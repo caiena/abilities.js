@@ -1,6 +1,6 @@
 {
   "name": "@caiena/abilities",
-  "version": "0.3.0-beta.1",
+  "version": "0.3.0-dev",
   "description": "Control actions over resources: define what users can do, check it anywhere",
   "homepage": "https://github.com/caiena/abilities.js#readme",
   "bugs": {
@@ -29,9 +29,11 @@
     "dev": "vp pack --watch",
     "test": "vp test",
     "check": "vp check",
-    "prepublishOnly": "vp check && vp test && vp pack",
+    "prepublishOnly": "node scripts/check-dist-tag.mjs && npm run verify",
     "test:watch": "vp test watch",
-    "check:fix": "vp check --fix"
+    "check:fix": "vp check --fix",
+    "verify": "vp check && vp test run && vp pack",
+    "release": "npm run verify && npm pack"
   },
   "devDependencies": {
     "@arethetypeswrong/core": "^0.18.5",
