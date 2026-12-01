@@ -1,6 +1,9 @@
 # Changelog
 
-## 0.3.0 (unreleased)
+## 0.3.0-beta.1
+
+First pre-release of 0.3.0 (npm dist-tag `beta`): a rework of the API, with roles, subject
+inheritance and function-only conditions. Install it with `npm install --save-exact @caiena/abilities@0.3.0-beta.1`.
 
 ### Breaking changes
 
@@ -89,8 +92,9 @@
   TypeScript 7, type checked by tsrs (beta).
 - Project structure from the `vp create vite:library` template. Type declarations generated with tsgo; the package is validated with
   publint and arethetypeswrong on every build.
+- Release process in `doc/RELEASING.md`; `prepublishOnly` refuses to publish a pre-release on the
+  `latest` dist-tag.
 
 ## 0.2.0-alpha.1
 
-TypeScript rewrite. Its history, and the step-by-step history of 0.3.0, live in the `next` branch;
-earlier versions in `master`.
+TypeScript rewrite. Its history lives in the `next` branch; earlier versions in `master`.
