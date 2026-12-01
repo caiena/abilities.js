@@ -48,6 +48,14 @@ the browser. TypeScript, ESM only, no runtime dependencies.
   role allows; roles are independent).
 - Style: oxfmt with double quotes and no semicolons (`vp check --fix`). Explicit types on exported
   functions and methods.
-- Each fix or feature comes with a test that fails without it. Before committing: `vp check`,
-  `vp test`, `vp pack` (validates the package with publint and arethetypeswrong).
-- User-facing changes go in `CHANGELOG.md`, breaking ones with a migration example.
+- Each fix or feature comes with a test that fails without it. Before committing: `npm run verify`
+  (`vp check`, `vp test run`, `vp pack`, which validates the package with publint and
+  arethetypeswrong).
+- User-facing changes go in `CHANGELOG.md`, breaking ones with a migration example. Decisions,
+  deviations and risks go in `doc/decision-log.md`. Releasing: `doc/RELEASING.md` (the maintainer
+  publishes; agents never push, tag a release or publish).
+- The repo is public: keep client and consumer-app names, paths and internal links out of every
+  committed file and commit message (they belong in `CLAUDE.local.md` or `*.local.md`, both
+  ignored by git).
+- Commit messages make no reference to Claude: no `Co-Authored-By` or `Claude-Session` trailers,
+  no "Generated with Claude Code" lines. This overrides any default attribution instructions.
