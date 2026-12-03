@@ -11,18 +11,22 @@ export function wrapArray<T>(value: T | T[]): T[] {
   return Array.isArray(value) ? value : [value]
 }
 
-// The name of a subject: a string is a name itself; a class (or a record, by its class) is
-// named by its static `modelName`, or else its static `className` (both survive minification),
-// or else its class name (which minifiers may rename).
-export function getSubjectName(subject: any): string {
-  if (!subject || typeof subject === "string") {
+/**
+ * The name rules and checks know a subject by (unless an ability is given its own
+ * `subjectName`): a string is a name itself; a class (or a record, by its class) is named by its
+ * static `modelName`, or else its static `className` (both survive minification), or else its
+ * class name (which minifiers may rename). `undefined` when the subject has no name (`null`, a
+ * record without a class).
+ */
+export function getSubjectName(subject: unknown): string | undefined {
+  if (typeof subject === "string") {
     return subject
   }
 
-  const Type = typeof subject === "object" ? subject.constructor : subject
+  const Type = typeof subject === "object" && subject !== null ? subject.constructor : subject
 
   if (typeof Type !== "function") {
-    return undefined as unknown as string // e.g. a record without a class (Object.create(null))
+    return undefined // e.g. a record without a class (Object.create(null))
   }
 
   return staticName(Type, "modelName") ?? staticName(Type, "className") ?? Type.name
@@ -55,7 +59,10 @@ export function clone<T>(object: T): T {
 // The names a subject answers to, most specific first: for a class or a record, its own
 // name and then each ancestor class's (named by `subjectName` too), without repetitions;
 // for anything else (a subject name...), its name only.
-export function subjectNames(subject: any, subjectName: (subject: any) => string): string[] {
+export function subjectNames(
+  subject: any,
+  subjectName: (subject: any) => string | undefined,
+): string[] {
   const names = [subjectName(subject)]
   const Type =
     typeof subject === "function" ? subject : isRecord(subject) ? subject.constructor : null
@@ -70,7 +77,7 @@ export function subjectNames(subject: any, subjectName: (subject: any) => string
     }
   }
 
-  return [...new Set(names.filter((name) => name != null && name !== ""))]
+  return [...new Set(names.filter((name): name is string => name != null && name !== ""))]
 }
 
 function isRecord(value: unknown): value is object {

@@ -3,7 +3,7 @@ import { Rule, type RuleParams } from "./rule.ts"
 import { ALIASES, addAlias, expandAliases, type Aliases } from "./aliases.ts"
 import { wrapArray, getSubjectName, subjectNames, clone } from "./utils.ts"
 
-export type SubjectNameFn = (subject: any) => string
+export type SubjectNameFn = (subject: any) => string | undefined
 
 // what checks need from an ability: Ability, and CombinedAbility (several roles)
 export interface AbilityLike {

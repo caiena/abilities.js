@@ -1,7 +1,7 @@
 export type ForbiddenErrorOptions = {
   action: string
   subject: unknown
-  subjectName: string
+  subjectName: string | undefined
 }
 
 class ForbiddenError extends Error {
@@ -10,7 +10,7 @@ class ForbiddenError extends Error {
 
   action: string
   subject: unknown
-  subjectName: string
+  subjectName: string | undefined
 
   constructor(message: string | null | undefined, options: ForbiddenErrorOptions) {
     super(message || `Cannot execute "${options.action}" on "${options.subjectName}"`)

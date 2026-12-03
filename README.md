@@ -100,6 +100,30 @@ class Invoice {
   silently share rules): give them distinct `className`s. This is checked per ability (or role),
   for the classes rules are defined on.
 
+The check above does not see a class that is only ever _checked_: if `sys.Event` is also named
+`"Event"`, `ability.can("export", sys.Event)` matches the rules on your other `Event` (and on its
+subclasses too). To catch those, test that the classes your app uses as subjects have distinct
+names, with `getSubjectName`, the naming rules and checks use:
+
+```ts
+import { getSubjectName } from "@caiena/abilities"
+
+it("gives every subject class a distinct name", () => {
+  const classes = [...allModelClasses, ...otherSubjectClasses]
+  const byName = new Map<string | undefined, Function[]>()
+
+  for (const Type of classes) {
+    const name = getSubjectName(Type)
+    byName.set(name, [...(byName.get(name) ?? []), Type])
+  }
+
+  const clashes = [...byName].filter(([, list]) => list.length > 1).map(([name]) => name)
+  expect(clashes).toEqual([])
+})
+```
+
+(With a custom `subjectName` option, test with that function instead.)
+
 **Rules on a class apply to its subclasses**, like in CanCanCan: for a class or a record, the
 subject's own name is looked up, then each ancestor class's.
 

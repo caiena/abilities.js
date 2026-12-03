@@ -1,6 +1,18 @@
 # Changelog
 
-## Unreleased
+## 0.3.0-beta.2
+
+### Added
+
+- `getSubjectName(subject)`: the name rules and checks know a subject by (`modelName`, else
+  `className`, else the class name), for an app to test that its subject classes have distinct
+  names (see README, Subjects).
+
+### Changed
+
+- Types: `getSubjectName` and custom `subjectName` functions return `string | undefined`, and so
+  does `ForbiddenError#subjectName`. `undefined` is what they already gave, at runtime, for subjects
+  without a name (`null`, a record without a class).
 
 ### Documentation
 

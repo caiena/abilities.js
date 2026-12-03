@@ -4,7 +4,7 @@ import { Rule, type Condition } from "./rule.ts"
 import { getSubjectName, wrapArray } from "./utils.ts"
 
 // a string, or a non-empty array of strings
-function isStringOrNonEmptyArray(value: any): boolean {
+function isStringOrNonEmptyArray(value: unknown): value is string | string[] {
   const list = ([] as any[]).concat(value)
 
   return list.length > 0 && list.every((item) => typeof item === "string")

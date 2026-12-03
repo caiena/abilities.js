@@ -1,5 +1,12 @@
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from "vite-plus/test"
-import { AbilityBuilder, ForbiddenError, Ability, Rule, type RuleParams } from "../lib/index.ts"
+import {
+  AbilityBuilder,
+  ForbiddenError,
+  Ability,
+  Rule,
+  getSubjectName,
+  type RuleParams,
+} from "../lib/index.ts"
 
 class Post {
   creator?: string
@@ -803,5 +810,51 @@ describe("ForbiddenError", () => {
     expect(new ForbiddenError("No credit card provided", options).message).toBe(
       "No credit card provided",
     )
+  })
+})
+
+describe("getSubjectName", () => {
+  it("names subjects the way rules and checks do", () => {
+    class Post {}
+    class Invoice {
+      static className = "billing.Invoice"
+    }
+    class Item {
+      static modelName = "storage.Item"
+      static className = "ignored"
+    }
+    class Video {
+      static modelName = "storage.Video"
+    }
+    class Clip extends Video {}
+
+    expect(getSubjectName("Post")).toBe("Post")
+    expect(getSubjectName(Post)).toBe("Post")
+    expect(getSubjectName(new Post())).toBe("Post")
+    expect(getSubjectName(Invoice)).toBe("billing.Invoice")
+    expect(getSubjectName(new Item())).toBe("storage.Item")
+    expect(getSubjectName(Clip)).toBe("Clip") // an inherited plain static name names the parent
+  })
+
+  it("has no name for subjects without one", () => {
+    expect(getSubjectName(null)).toBeUndefined()
+    expect(getSubjectName(undefined)).toBeUndefined()
+    expect(getSubjectName(Object.create(null))).toBeUndefined()
+    expectTypeOf(getSubjectName).returns.toEqualTypeOf<string | undefined>()
+  })
+
+  it("finds classes sharing a name (e.g. in an app's test of its subject classes)", () => {
+    const a = { Location: class Location {} }
+    const b = { Location: class Location {} }
+    const classes = [a.Location, b.Location, class Post {}]
+
+    const byName = new Map<string | undefined, Function[]>()
+    for (const Type of classes) {
+      const name = getSubjectName(Type)
+      byName.set(name, [...(byName.get(name) ?? []), Type])
+    }
+    const clashes = [...byName].filter(([, list]) => list.length > 1).map(([name]) => name)
+
+    expect(clashes).toEqual(["Location"])
   })
 })
