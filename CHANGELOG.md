@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Documentation
+
+- README, Roles: registering roles with hot reload (clear the registry first), and building the
+  ability once per user (rebuild when the user or their roles change).
+
 ## 0.3.0-beta.1
 
 First pre-release of 0.3.0 (npm dist-tag `beta`): a rework of the API, with roles, subject

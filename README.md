@@ -263,6 +263,57 @@ ability.roleNames // ["author"]: unknown names ("reviewer") are skipped
 Both `Ability` and the combined ability implement `AbilityLike` (`can`, `cannot`,
 `throwUnlessCan`).
 
+#### Registering roles with hot reload
+
+Register every role in one module, and clear the registry first:
+
+```ts
+// roles/index.ts
+import { AppRole } from "./app-role"
+import { AdminRole } from "./admin-role"
+import { AuthorRole } from "./author-role"
+
+AppRole.$registry.clear()
+AppRole.$registry.register(AdminRole, AuthorRole)
+```
+
+With hot module replacement (Vite's dev server, for one), editing a role file evaluates it again:
+a new class with the same `roleName`. The registry, defined in a module that was not reloaded,
+still holds the old class, and `register` refuses two classes for one name
+(`Role "author" is already registered`). Clearing it first registers the new classes cleanly. An
+app's own registry (above) keeps this to the app's roles, rather than the default `Role.$registry`
+shared with any other code.
+
+#### Building the ability once per user
+
+`abilityFor` builds every role's rules for the user given: conditions see that user. Build it once
+per user and reuse it for every check, and build it again whenever the user or their roles change —
+including a login without a logout in between, or the ability goes on answering for the previous
+user:
+
+```ts
+import type { CombinedAbility } from "@caiena/abilities"
+
+let cached: { key: string; ability: CombinedAbility } | undefined
+
+function abilityFor(user: User, roleNames: string[]): CombinedAbility {
+  // the user's fields the rules read, and the user's roles
+  const key = JSON.stringify([user.id, user.accessLevel, [...roleNames].sort()])
+
+  if (cached?.key !== key) {
+    const ability = AppRole.abilityFor(user, roleNames, {
+      onUnknownRole: (name) => console.warn(`Unknown role "${name}"`),
+    })
+    cached = { key, ability }
+  }
+
+  return cached.ability
+}
+```
+
+Forget the cached ability on logout. Caching also keeps `onUnknownRole` to one call per build,
+rather than one per check.
+
 ### Updating rules
 
 `ability.update(rules)` replaces the rules of an existing ability.

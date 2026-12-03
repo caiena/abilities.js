@@ -21,6 +21,7 @@ for users; this log says _why_, and what is still open.
 | 2026-11-28 | A consumer app migrated to the lib's roles and was validated against 0.2 (single- and multi-role accounts, login/logout flows, production bundle from the packed tarball): no library bug, and identical authorization answers apart from the intended 0.3 changes.                                                                              |
 | 2026-11-28 | README: a type-level check is a gate, re-check with the record (R9); a user gets the union of their roles, conditions included (R10). Docs only.                                                                                                                                                                                                 |
 | 2026-12-01 | Release process in `doc/RELEASING.md` (as in `@caiena/models`): publish from a tag in a clean worktree, `npm run release` to inspect the tarball, a `prepublishOnly` guard against a pre-release on `latest`. History rewritten before the first push: no tool attribution trailers, no client names.                                            |
+| 2026-12-03 | README: register roles in one module, clearing the registry first (hot reload, R3); build the ability once per user and rebuild on user or role changes (an app cached a stale ability across logins). Documented rather than changed: making `register` replace a different class with the same `roleName` would hide real mistakes.            |
 
 ## Deviations
 
