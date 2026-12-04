@@ -358,8 +358,8 @@ npm install
 | -------------------- | -------------------------------------------------- |
 | `npm test`           | run the tests (`vp test`)                          |
 | `npm run test:watch` | run the tests in watch mode                        |
-| `npm run check`      | format check, lint and type check (`vp check`)     |
-| `npm run check:fix`  | format and apply lint fixes                        |
+| `npm run check`      | lint and type check (`vp check`)                   |
+| `npm run check:fix`  | apply lint fixes                                   |
 | `npm run build`      | build `dist/` and validate the package (`vp pack`) |
 | `npm run dev`        | rebuild `dist/` on changes (`vp pack --watch`)     |
 | `npm run verify`     | everything above, as before a commit or a release  |
@@ -368,6 +368,10 @@ npm install
 The toolchain is [Vite+](https://viteplus.dev) (`vp`): Vitest for tests, Oxfmt and Oxlint for
 format and lint, [tsrs](https://github.com/oxc-project/tsrs) for type checks (TypeScript 7, beta)
 and tsdown for the library build. All of it is configured in `vite.config.ts`.
+
+There is no automatic formatting: `vp check` skips the format step (`check.fmt: false`), and the
+style (double quotes, no semicolons) is written by hand, following the existing code. Do not run
+`vp fmt` over the repository.
 
 Source code lives in `lib/`, tests in `test/` (`*.test.ts`). Releasing: [doc/RELEASING.md](doc/RELEASING.md).
 Design decisions and known risks: [doc/decision-log.md](doc/decision-log.md).

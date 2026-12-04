@@ -24,7 +24,7 @@ release. Add a tool name to select part of the graph. For example, run
 ## Review Checklist
 
 - [ ] Run `vp install` after pulling remote changes and before getting started.
-- [ ] Run `vp check` and `vp test` to format, lint, type check and test changes.
+- [ ] Run `vp check` and `vp test` to lint, type check and test changes.
 - [ ] Check if there are `vite.config.ts` tasks or `package.json` scripts necessary for validation, run via `vp run <script>`.
 - [ ] If setup, runtime, or package-manager behavior looks wrong, run `vp env doctor` and include its output when asking for help.
 
@@ -46,8 +46,9 @@ the browser. TypeScript, ESM only, no runtime dependencies.
   subclasses; rules on two different classes with the same name throw. Multiple roles: `Role` subclasses with an explicit static `roleName`,
   registered in a `RoleRegistry` (`Role.$registry` by default); `abilityFor` combines them (any
   role allows; roles are independent).
-- Style: oxfmt with double quotes and no semicolons (`vp check --fix`). Explicit types on exported
-  functions and methods.
+- Style: double quotes, no semicolons, written by hand: there is no automatic formatting
+  (`check.fmt: false`). Never run `vp fmt` over the repo; `vp check --fix` applies lint fixes
+  only. Explicit types on exported functions and methods.
 - Each fix or feature comes with a test that fails without it. Before committing: `npm run verify`
   (`vp check`, `vp test run`, `vp pack`, which validates the package with publint and
   arethetypeswrong).

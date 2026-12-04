@@ -27,6 +27,11 @@ export default defineConfig({
       { files: ["lib/**"], rules: { "no-console": "error" } },
     ],
   },
+  // No automatic formatting: `vp check` (and `--fix`) skip the format step. The style is
+  // written by hand; the `fmt` block documents it for an explicit `vp fmt`.
+  check: {
+    fmt: false,
+  },
   fmt: {
     semi: false,
   },

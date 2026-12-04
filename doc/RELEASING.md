@@ -43,7 +43,7 @@ git switch version/0.3
 git pull origin version/0.3    # once the branch is on GitHub
 git status                     # clean
 npm ci
-npm run verify                 # format, lint, type check, tests, build (publint, attw)
+npm run verify                 # lint, type check, tests, build (publint, attw)
 ```
 
 Check: `verify` passes (`Tests  N passed`, `No problems found` from attw, `No issues found` from

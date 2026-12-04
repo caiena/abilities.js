@@ -24,6 +24,7 @@ for users; this log says _why_, and what is still open.
 | 2026-12-03 | README: register roles in one module, clearing the registry first (hot reload, R3); build the ability once per user and rebuild on user or role changes (an app cached a stale ability across logins). Documented rather than changed: making `register` replace a different class with the same `roleName` would hide real mistakes.            |
 | 2026-12-03 | Type declarations keep the `tsgo` generator (TypeScript 7 warns its API is not stable; cosmetic). The alternative, oxc with `isolatedDeclarations` in `lib/tsconfig.json`, was tried and works (no warning, equivalent declarations); not adopted, to keep the real compiler's output. Revisit when TypeScript 7 has a stable API.               |
 | 2026-12-03 | No check-time guard for name clashes (R1): it cannot tell a hot-reloaded class from a different class with the same name, so it would deny checks after every model edit in dev. Instead, `getSubjectName` is exported for apps to test that their subject classes have distinct names.                                                          |
+| 2026-12-03 | No automatic formatting, as in the other `@caiena` libraries: `check.fmt: false` in `vite.config.ts` (`vp check`, `--fix` and `verify` skip the format step), no format on save in `.vscode/settings.json`. The style is written by hand; the `fmt` block stays to document it. Reason: formatting rewrote files under an agent's edits. |
 
 ## Deviations
 
